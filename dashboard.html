@@ -1,0 +1,15 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cuidados da Vó — Acompanhamento</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#fff;font-family:system-ui,Arial,sans-serif;padding:16px;max-width:720px;margin:auto}h1{font-size:26px}.card{background:#161616;border:1px solid #f97316;border-radius:16px;padding:16px;margin:14px 0}.row{display:flex;justify-content:space-between;gap:10px;background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:12px;margin:10px 0}.in{color:#22c55e;font-weight:800}.out{color:#f87171;font-weight:800}.big{font-size:32px;font-weight:900}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid .card{text-align:center}</style></head>
+<body><h1>❤️ Cuidados da Vó</h1><p>Acompanhamento dos valores — entradas dos parentes e diárias da cuidadora.</p>
+<div class="card" style="text-align:center"><div>Saldo atual</div><div class="big" id="saldo">carregando…</div></div>
+<div class="grid"><div class="card"><div>Total recebido</div><div class="in" id="tin" style="font-size:22px">—</div></div><div class="card"><div>Total em diárias</div><div class="out" id="tout" style="font-size:22px">—</div></div></div>
+<div id="list"></div><p><small>Atualizado automaticamente a cada abertura desta página.</small></p>
+<script>
+const SB='https://jxtzezlqzpntfkvvjkug.supabase.co';const KEY='sb_publishable_X2nPt8w6CdmdwsnfJzROUw_te8wXfgK';
+const fmt=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});const dbr=d=>d?d.split('-').reverse().join('/'):'';
+fetch(SB+'/rest/v1/care_entries?select=*&order=entry_date.desc,created_at.desc&limit=2000',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}}).then(r=>r.json()).then(items=>{
+const tin=items.filter(i=>i.kind==='entrada').reduce((s,i)=>s+i.amount_cents,0),tout=items.filter(i=>i.kind==='saida').reduce((s,i)=>s+i.amount_cents,0);
+saldo.textContent=fmt(tin-tout);document.getElementById('tin').textContent=fmt(tin);document.getElementById('tout').textContent=fmt(tout);
+list.innerHTML=items.length?items.map(i=>`<div class="row"><div><b>${i.kind==='entrada'?'Pix de '+(i.person||''):'Diária da cuidadora'}</b><br><small>${dbr(i.entry_date)}</small></div><span class="${i.kind==='entrada'?'in':'out'}">${i.kind==='entrada'?'+':'−'} ${fmt(i.amount_cents)}</span></div>`).join(''):'<div class="card">Nenhum lançamento ainda.</div>';
+}).catch(()=>{saldo.textContent='Não consegui carregar agora.'});
+</script></body></html>
